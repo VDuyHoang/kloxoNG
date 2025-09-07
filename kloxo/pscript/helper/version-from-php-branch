@@ -1,0 +1,8 @@
+#!/bin/bash
+# from input phpXY-php to X.Y
+if [[ "$1" == *"-php" ]]; then
+	ver=$(echo $1 | awk -F "php|-" '{print $2}');		
+	echo "${ver:0:1}.${ver:1:1}"
+	exit; 
+fi
+[[ "$1" == "php" ]] && echo $1 && exit;	

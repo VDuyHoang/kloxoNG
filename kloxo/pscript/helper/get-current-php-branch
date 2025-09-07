@@ -1,0 +1,21 @@
+#!/bin/bash
+##use this for compatative phpbranch with oldversion
+#return phpXX-php | php
+set -e
+branchlist=$(cat /usr/local/lxlabs/kloxo/etc/list/php.lst|tr ',' '\n'|tr '_(as' ' '|awk '{print $1}'|tr '\n' ' '|xargs)
+declare -A phpBranch  # Declare an associative array
+for branch in ${branchlist[@]};do
+	phpBranch["${branch}"]=$(sh /script/helper/version-from-php-branch "$branch");
+done
+active=$(rpm -qa php-cli);
+result="";
+[[ "$active" != *"remi"* ]] && echo "php" && exit 0;
+for branch in "${!phpBranch[@]}"; do    
+    #php-cli-8.2.29-1.el9.remi.x86_64 ==*8.2*
+	if [[ "$active" == *"-${phpBranch[$branch]}"*"remi"* ]];then
+		echo $branch;
+        exit 0;
+	fi	
+done
+# echo "Couldn't get current php branch";
+# exit 1;

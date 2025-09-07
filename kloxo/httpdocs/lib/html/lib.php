@@ -5431,25 +5431,19 @@ function getRpmBranchInstalled($rpm)
 function getRpmBranchInstalledOnList($rpm)
 {
 	$a = getListOnList($rpm);
-
-	foreach ($a as $k => $e) {
-		$s = preg_replace('/(.*)\_\(as\_(.*)\)/', '$1', $e);
-
-		if (strpos($s, 'php') !== false) {
-			if (isRpmInstalled($s)) {
-				return $e;
-			} else {
-				if (isRpmInstalled("{$s}-cli")) {
-					return $e;
-				}
-			}
-		} else {
-			if (isRpmInstalled($s)) {
-				return $e;
-			}
-		}
-
-	}
+	exec("rpm -qa php-cli", $out);
+    $rpm = trim($out[0]);
+    $ver = substr($rpm, 8, 6);
+    $result=array_filter($a, function ($k) use ($ver) {
+        return strpos($k, $ver);
+    });
+    foreach ($result as $v) {
+        if (strpos($rpm,"remi")){
+            if (strpos($v,"-php")) return $v;
+        }else{
+            if (strpos($v,"-php")===false) return $v;
+        }
+    }
 }
 
 function getRpmBranchList($pname)
