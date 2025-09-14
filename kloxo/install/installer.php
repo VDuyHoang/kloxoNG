@@ -943,24 +943,20 @@ function addLineIfNotExist($filename, $pattern, $comment)
     }
 }
 
-// taken from lib.php
-
+/*
  * Check which PHP RPM is installed
  * @return mixed|string
  */
 function getPhpBranch()
 {
-
-$a = explode(",", file_get_contents('/usr/local/lxlabs/kloxo/etc/list/set.php.lst'));
-
-
-    foreach ($a as &$e) {
-        if (isRpmInstalled("{$e}-cli")) {
-            return $e;
-        }
+    exec("rpm -qa php-cli", $out);
+    $phpCliPackage=trim($out[0]);
+    if (strpos($phpCliPackage,"remi")){
+        #php-cli-8.1.33-1.el9.remi.x86_64
+        $ver=str_replace(".","",substr($phpCliPackage,8,3));
+        return "php${ver}-php";
     }
-
-	return 'php74';
+	return 'php';
 }
 
 /**

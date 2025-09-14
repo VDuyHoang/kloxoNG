@@ -2,7 +2,6 @@
 
 # release on Kloxo 6.5.0
 # by mustafa.ramadhan@lxcenter.org
-
 branchlist=$(cat /usr/local/lxlabs/kloxo/etc/list/php.lst|tr ',' '\n'|tr '_(as' ' '|awk '{print $1}'|tr '\n' ' '|xargs)
 
 if [ "$1" == "--help" ] ; then
@@ -24,35 +23,37 @@ if [ "$#" == 0 ] ; then
 fi
 
 echo
-
-#. /script/directory
-#lxphp.exe ../bin/fix/set-php-branch.php $*
-
 echo "- Php Branch replace"
 
-result=""
+currentBranch="$(sh /script/helper/get-current-php-branch)";
+[ -z "${currentBranch}" ] && echo "Couldn't get current php branch" && exit ;
 target=""
-
 for x in ${branchlist} ; do
-	if [ "$(rpm -qa ${x}-cli)" != "" ] ; then
-		result=${x}
-	fi
 	if [ "${1}" == "${x}" ] ; then
-		target=${1}
+		target=${1};
+		break;
 	fi
 done
-
 if [ "${target}" == "" ] ; then
 	echo "- Wrong argument supplied (${1}). Run 'sh $0 --help'"
 	exit
 fi
-
-if [ "${result}" == "${target}" ] ; then
-	echo "-- It's the same branch (${result}); no changed"
+if [ "${currentBranch}" == "${target}" ] ; then
+	echo "-- It's the same branch (${currentBranch}); no changed"
 else
-	yum swap -y --skip-broken ${result}-cli ${target}-cli
-	#yum install -y --skip-broken ${target}
+	installVer=$(sh /script/helper/version-from-php-branch "$target")
+	if [ "$installVer" == "php" ]; then
+		yum module -y reset php		
+		osVer=$(cat /etc/os-release | grep VERSION_ID | awk -F'"' '{print $2}')
+		#yum install -y php-cli*el9_*
+		yum install -y php-cli*"el${osVer/./_}"*		
+	elif [ "$installVer" == "5.6" ]; then
+		#should stop use this php 5.6
+		echo "";
+	else 
+		yum module -y reset php
+		yum module install -y php:remi-${installVer}
+	fi	
 fi
-
-sh /script/php-branch-updater ${target}
-
+#${targetBranch} ??
+#sh /script/php-branch-updater ${targetBranch}

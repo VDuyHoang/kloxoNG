@@ -1,5 +1,4 @@
 #!/bin/sh
-
 if [ "${1}" == "--help" ] ; then
 	select=$(cat /usr/local/lxlabs/kloxo/etc/list/php.lst|tr ',' '\n'|tr '_(as' ' '|awk '{print $1}'|tr '\n' ' '|xargs|tr ' ' '/')
 	echo
@@ -17,27 +16,29 @@ if [ "${#}" == 0 ] ; then
 	echo "- No argument supplied. Run 'sh $0 --help'"
 	exit
 fi
+#for what any rhel ver with out this ??
+# if [ "$(ps --no-headers -o comm 1)" != "systemd" ] ; then
+# 	yum swap -y libmemcached libmemcached10
+# fi
 
-if [ "$(ps --no-headers -o comm 1)" != "systemd" ] ; then
-	yum swap -y libmemcached libmemcached10
-fi
-
-if [ -f /script/custom.php-branch-installer.inc ] ; then
-	. /script/custom.php-branch-installer.inc
-else
-	. /script/php-branch-installer.inc
-fi
+# if [ -f /script/custom.php-branch-installer.inc ] ; then
+# 	. /script/custom.php-branch-installer.inc
+# else
+# 	. /script/php-branch-installer.inc
+# fi
 
 if [ ! -d /etc/php.d ] ; then
 	mkdir -p /etc/php.d
 fi
 
-repoquery -l ${1}*|grep '.ini'|grep '/etc/php.d/' > /etc/php.d/ini.lst
+#needthis ?
+#repoquery -l ${1}*|grep '.ini'|grep '/etc/php.d/' > /etc/php.d/ini.lst
 
-branch_run="${1}_run"
-used_run="$branch_run[@]"
-echo "${!used_run}"
+#NEED TEST?
+# branch_run="${1}_run"
+# used_run="$branch_run[@]"
+# echo "${!used_run}"
 
-eval "${!used_run}"
+# eval "${!used_run}"
 
-sh /script/phpm-config-setup php
+#sh /script/phpm-config-setup php
