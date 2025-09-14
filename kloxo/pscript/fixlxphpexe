@@ -1,5 +1,6 @@
 #!/bin/sh
-
+echo "Run fixlxphpexe: Abort";
+exit 0;
 if [ "$1" == "--help" ] || [ "$1" == "-h" ] ; then
 	echo
 	echo " ------------------------------------------------------------------------------"
@@ -34,18 +35,17 @@ else
 	if [ -f ${INIT_DIR}/kloxo_php_active ] ; then
 		base_name="$(cat ${INIT_DIR}/kloxo_php_active)"
 	else
-		if [ ! -f /opt/php74s/custom/php-cli.sh ] ; then
-			base_name="php74s"
-		else
-			base_name="php56s"
-		fi
-		src_name="${base_name%[s,m]}"
-		if [ ! -f /opt/${base_name}/custom/php-cli.sh ] ; then
-			echo "File: '/opt/${base_name}/custom/php-cli.sh' not exists. Installing..."
-			sh /script/phpm-installer ${base_name} -y
-		fi
-
-		echo "${base_name}" > ${INIT_DIR}/kloxo_php_active
+		# if [ ! -f /opt/php74s/custom/php-cli.sh ] ; then
+		# 	base_name="php74s"
+		# else
+		# 	base_name="php56s"
+		# fi
+		# src_name="${base_name%[s,m]}"
+		# if [ ! -f /opt/${base_name}/custom/php-cli.sh ] ; then
+		# 	echo "File: '/opt/${base_name}/custom/php-cli.sh' not exists. Installing..."
+		# 	sh /script/phpm-installer ${base_name} -y
+		# fi
+		rpm -qa kloxo-php && echo "php74s" > ${INIT_DIR}/kloxo_php_active
 	fi
 fi
 
@@ -57,22 +57,22 @@ fi
 
 chown -R root:root /opt/${base_name}
 
-'rm' -f /usr/bin/lphp.exe
-'rm' -f /usr/bin/lxphp.exe
+# 'rm' -f /usr/bin/lphp.exe
+# 'rm' -f /usr/bin/lxphp.exe
 
-ln -sf /opt/${base_name}/custom/php-cli.sh /usr/bin/lphp.exe
-ln -sf /opt/${base_name}/custom/php-cli.sh /usr/bin/lxphp.exe
+# ln -sf /opt/${base_name}/custom/php-cli.sh /usr/bin/lphp.exe
+# ln -sf /opt/${base_name}/custom/php-cli.sh /usr/bin/lxphp.exe
 
-if [ -f /usr/lib/systemd/system/kloxo.service ] ; then
-	'rm' -f /usr/lib/systemd/system/kloxo.service
-fi
+# if [ -f /usr/lib/systemd/system/kloxo.service ] ; then
+# 	'rm' -f /usr/lib/systemd/system/kloxo.service
+# fi
 
-if [ -f /etc/rc.d/init.d/kloxo ] ; then
-	'rm' -f /etc/rc.d/init.d/kloxo
-fi
+# if [ -f /etc/rc.d/init.d/kloxo ] ; then
+# 	'rm' -f /etc/rc.d/init.d/kloxo
+# fi
 
-#if [ "$(command -v systemctl)" != "" ] ; then
 if [ "$(ps --no-headers -o comm 1)" == "systemd" ] ; then
+#kloxo-php
 	for i in web php wrap ; do
 		if [ -f ${INIT_DIR}/custom.kloxo-${i}.service ] ; then
 			'cp' -f ${INIT_DIR}/custom.kloxo-${i}.service /usr/lib/systemd/system/kloxo-${i}.service

@@ -36,9 +36,9 @@ if ($phpbranch) {
 $out = null;
 
 $phpmdirs = glob("/opt/php*m", GLOB_MARK);
-
 $phpsbranch = str_replace("\n", "", file_get_contents("{$kloxopath}/init/kloxo_php_active"));
-$phpsver = str_replace("\n", "", file_get_contents("/opt/{$phpsbranch}/version"));
+exec("/usr/bin/lxphp.exe -r \"echo PHP_VERSION;\"",$out);
+$phpsver=trim($out[0]);
 
 if (file_exists("{$kloxopath}/init/kloxo_use_php-cgi")) {
 	$phpsver = $phpsver . " (cgi mode)";

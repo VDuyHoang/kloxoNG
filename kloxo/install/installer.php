@@ -129,7 +129,6 @@ $dbpass = '';
         'libtool',
         'openssl-devel',
         'pure-ftpd',
-        'yum-protectbase',
         'yum-plugin-replace',
         'crontabs',
         'make',

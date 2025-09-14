@@ -307,7 +307,7 @@ function os_create_program_service()
 
 	$pgm = $sgbl->__var_program_name;
 
-	$a = array('web', 'php', 'wrap');
+	$a = array('web', 'wrap');
 
 	if (getServiceType() === 'systemd') {
 		foreach ($a as $k => $v) {

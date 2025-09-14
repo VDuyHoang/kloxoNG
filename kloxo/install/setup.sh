@@ -31,23 +31,12 @@ main_repo_url="https://github.com/KloxoNGCommunity/kloxo/raw/initial-rpm/"
 main_release_rpm="kloxo-release.rpm"
 rpm_main_pck='kloxo'
 #this is for installing base packages
-yum_pack1="wget zip unzip yum-utils yum-priorities net-tools chkconfig\
+yum_pack1="wget zip unzip yum-utils net-tools chkconfig\
 	vim-minimal subversion curl sudo expect mkpasswd initscripts"
-#this is for remove packages
-yum_pack2="nsd* pdns* mydns* yadifa* maradns djbdns* mysql mysql-* mariadb mariadb-* MariaDB-* php* php54* php55* php56*\
-		httpd-* mod_* httpd24u* mod24u_* nginx* lighttpd* varnish* squid* trafficserver* \
-		*-toaster postfix* exim* opensmtpd* esmtp* libesmtp* libmhash*"
-# database specific pagkages
-yum_database_pack="MariaDB MariaDB-client MariaDB-common MariaDB-shared MariaDB-server"
-## MR -- prohibit to install to CentOS 5 (EOL since 31 Mar 2017)
-#if [ "$(yum list|grep ^yum|awk '{print $3}'|grep '@')" == "" ] ; then
-#	echo "*** No permit to install to CentOS 5 (because EOL since 31 Mar 2017)"
-#	exit
-#fi
 
 ppath="/usr/local/lxlabs/kloxo"
 
-if ! [ -d ${ppath}/log ] ; then
+if [ ! -d "${ppath}/log" ] ; then
 	### must create log path because without it possible segfault for php!
 	mkdir -p ${ppath}/log
 fi
@@ -188,15 +177,6 @@ yum -y install $yum_pack1 --skip-broken
 if [ "$(rpm -qa rpmdevtools)" == "" ] ; then
 	yum install rpmdevtools -y
 fi
-
-# crb required for some packages
-
-	# For el9
-	yum-config-manager --enable crb
-	
-	# For el8
-	yum-config-manager --enable powertools
-
 if [ "$(rpm -q MariaDB-server) | grep -v 'package .* is not installed')" != "" ] ; then
 	MDBver=$(rpm -q --queryformat '%{VERSION}' MariaDB-server)
 	Refver="10.6"
@@ -208,21 +188,27 @@ if [ "$(rpm -q MariaDB-server) | grep -v 'package .* is not installed')" != "" ]
 	fi
 fi
 
-
+#this is for remove packages
+yum_pack2="nsd* pdns* mydns* yadifa* maradns djbdns* mysql mysql-* mariadb mariadb-* MariaDB-* php* php54* php55* php56*\
+		httpd-* mod_* httpd24u* mod24u_* nginx* lighttpd* varnish* squid* trafficserver* \
+		*-toaster postfix* exim* opensmtpd* esmtp* libesmtp* libmhash*"
 echo "Remove old and not required packages. Delete postfix user"
-yum remove -y $yum_pack2
-rpm -e pure-ftpd --noscripts
-userdel postfix
-rpm -e vpopmail-toaster --noscripts
+yum autoremove -y $yum_pack2
+#rpm -e pure-ftpd --noscripts
+#userdel postfix
+rpm -e vpopmail-toaster --noscripts && echo "Remove vpopmail-toaster with rpm -e" && rm -rf /home/vpopmail
 
 if id -u postfix >/dev/null 2>&1 ; then
-	userdel postfix
+	userdel postfix && echo "Delete user postfix"
 fi
 
-
-echo "Install database"
+echo "*****************"
+echo "Install database*"
+echo "*****************"
+# database specific pagkages
+yum_database_pack="MariaDB MariaDB-client MariaDB-common MariaDB-shared MariaDB-server"
 yum -y install $yum_database_pack
-if ! [ -d /var/lib/mysqltmp ] ; then
+if [ ! -d "/var/lib/mysqltmp" ] ; then
 	mkdir -p /var/lib/mysqltmp
 fi
 
@@ -230,31 +216,36 @@ chown mysql:mysql /var/lib/mysqltmp
 	
 # MR -- always disable mysql-aio
 sh /script/disable-mysql-aio
-#sh /script/set-mysql-default
-
-
-
-echo "Install php"
+echo "*******************"
+echo "*Install Kloxo PHP*"
+echo "*******************"
 # ToDo - probably needs reworking - currently falls back to php56 if php74 isn't available
-if [ "$(yum list php74*|grep ^'php74')" != "" ] ; then
-	phpused="php74"
-#	yum -y install ${phpused}u-cli ${phpused}u-mysqlnd ${phpused}u-fpm
-	#sh /script/php-branch-installer ${phpused}
-else
-	phpused="php56"
-#	yum -y install ${phpused}-cli ${phpused}-mysqlnd ${phpused}-fpm
-	#sh /script/php-branch-installer ${phpused}u
-fi
+yum -y install kloxo-php
+systemctl enable --now kloxo-php-fpm
+echo "php74s" > /usr/local/lxlabs/kloxo/init/kloxo_php_active
+ln -sf /opt/kphp74s/usr/bin/php /usr/bin/lxphp.exe
+# if [ "$(yum list php74*|grep ^'php74')" != "" ] ; then
+# 	phpused="php74"
+# #	yum -y install ${phpused}u-cli ${phpused}u-mysqlnd ${phpused}u-fpm
+# 	#sh /script/php-branch-installer ${phpused}
+# else
+# 	phpused="php56"
+# #	yum -y install ${phpused}-cli ${phpused}-mysqlnd ${phpused}-fpm
+# 	#sh /script/php-branch-installer ${phpused}u
+# fi
 
-chkconfig php-fpm on >/dev/null 2>&1
+# chkconfig php-fpm on >/dev/null 2>&1
 	
-if [ "$(uname -m)" == "x86_64" ] ; then
-	ln -sf /usr/lib64/php /usr/lib/php
-fi
+# if [ "$(uname -m)" == "x86_64" ] ; then
+# 	ln -sf /usr/lib64/php /usr/lib/php
+# fi
 
 #mkdir -p /opt/${phpused}/custom
-sh /script/phpm-installer ${phpused}s -y
-sh /script/fixlxphpexe ${phpused}s
+#sh /script/phpm-installer ${phpused}s -y
+#Todo:
+# /usr/bin/lphp.exe -> /opt/php74s/custom/php-cli.sh
+#php74s "/usr/local/lxlabs/kloxo/init"/kloxo_php_active
+#sh /script/fixlxphpexe ${phpused}s
 
 cd /
 
@@ -262,14 +253,11 @@ export PATH=/usr/bin:/usr/sbin:/sbin:$PATH
 
 cd ${ppath}/install
 
-#if [ ! -f ${ppath}/install/step2.inc ] ; then
-#	/usr/bin/lxphp.exe installer.php --install-type=$APP_TYPE $*
-#else
-	installtype=$APP_TYPE
-	installstep='1'
+installtype=$APP_TYPE
+installstep='1'
 
-	source ${ppath}/install/step2.inc
-#fi
+source ${ppath}/install/step2.inc
+
 
 ## set skin to simplicity
 sh /script/skin-set-for-all >/dev/null 2>&1
@@ -292,4 +280,3 @@ sh /script/set-kloxo-php >/dev/null 2>&1
 sh /script/restart-all --force >/dev/null 2>&1
 
 echo
-

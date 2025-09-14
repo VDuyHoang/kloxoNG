@@ -24,7 +24,10 @@ function resetQmailAssign($nolog = null)
 
 	$result = $con->query("SELECT pw_name, pw_domain, pw_dir FROM vpopmail");
 
-	if (!isset($result)) { return; }
+	if (!$result) {
+		log_cleanup("Database query failed: " . $con->error, $nolog);
+		return; 
+	}
 
 	$n = array();
 

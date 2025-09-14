@@ -1,16 +1,17 @@
 #!/bin/sh
+echo ">>> fix-urgent <<< "
 
-echo ">>> fix-urgent <<<"
-
-#if [ "$(rpm -qa yum-presto)" == "" ] ; then
-#if [ "$(rpm -q yum-presto | grep -v 'package .* is not installed')" == "" ] ; then
-#	if [ "$(yum list *yum*|grep '@')" != "" ] ; then
-#		yum install -y yum-presto deltarpm >/dev/null 2>&1
-#	fi
-#fi
-
+listRequires=();
+repos=( "sudo" "dhclient" )
+for repo in ${repos[@]}; do
+	if [ "$(rpm -q "$repo" | grep -v 'package .* is not installed')" == "" ] ; then
+		listRequires+=( "$repo" );
+	fi
+done
+[ -z ${listRequires[@]} ] && yum install -y ${listRequires[@]}
 ## trouble with mysql for qmail-toaster
-if [ "$(cat /etc/yum.conf|grep 'exclude=')" != "" ] ; then
+cp /etc/yum.conf /etc/yum.conf.bak
+if [ "$(cat /etc/yum.conf|grep 'exclude=')" != "" ] ; then	
 	sed -i 's/\(exclude\=\)\(.*\)\(mysql5\*\|mysql5?\*\|MariaDB\*\|dovecot\*\)\(.*\)/\1\4 mysql\*/g' /etc/yum.conf
 else
 	echo "exclude=mysql* mariadb*" >> /etc/yum.conf
@@ -21,12 +22,6 @@ if [ ! -L /usr/bin/chkconfig ] ; then
 	ln -s /sbin/chkconfig /usr/bin/chkconfig
 fi
 
-#if [ "$(rpm -qa sudo)" == "" ] ; then
-if [ "$(rpm -q sudo | grep -v 'package .* is not installed')" == "" ] ; then
-	## Add sudo
-	yum install -y sudo >/dev/null 2>&1
-fi
-
 if [ "$(cat /etc/yum.conf|grep 'sslverify')" != "" ] ; then
 	sed -i '/sslverify/d' /etc/yum.conf
 fi
@@ -34,27 +29,14 @@ fi
 echo 'sslverify=false' >> /etc/yum.conf
 
 # Stop annoying journald logging in messages log
+cp /etc/systemd/journald.conf /etc/systemd/journald.conf.bak
 sed -i 's/^#ForwardToWall=yes/ForwardToWall=no/g' /etc/systemd/journald.conf
 
 
 ## MR -- make install x86_64 only in 64bit OS
 if [ ! -f ~/.rpmmacros ] || [ "$(cat ~/.rpmmacros|grep '_query_all_fmt')" == "" ] ; then
+	cp ~/.rpmmacros ~/.rpmmacros.bak
 	echo "%_query_all_fmt %%{name}-%%{version}-%%{release}.%%{arch}" >> ~/.rpmmacros
-fi
-
-## MR -- remove 32bit packages in 64bit OS
-if [ "$(uname -m)" == "x86_64" ] ; then
-	yum remove -y *.i386 *.i686 >/dev/null 2>&1
-fi
-
-#if [ "$(rpm -qa redhat-lsb)" == "" ] ; then
-if [ "$(rpm -q redhat-lsb | grep -v 'package .* is not installed')" == "" ] ; then
-	yum install -y redhat-lsb >/dev/null 2>&1
-fi
-
-#if [ "$(rpm -qa dhclient)" == "" ] ; then
-if [ "$(rpm -q dhclient | grep -v 'package .* is not installed')" == "" ] ; then
-	yum install -y dhclient >/dev/null 2>&1
 fi
 
 path='/etc/sysconfig/network-scripts'

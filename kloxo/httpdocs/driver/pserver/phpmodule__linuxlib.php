@@ -33,9 +33,8 @@ class PhpModule__linux extends lxDriverClass
 
 		}
 
-		$kloxophp = trim(file_get_contents("../init/kloxo_php_active"));
-
-		$files = glob("/opt/{$kloxophp}/etc/php.d/*ini", GLOB_MARK);
+		$kloxophp = trim(file_get_contents("../init/kloxo_php_active"));		
+		$files = glob("/opt/k{$kloxophp}/etc/php.d/*ini", GLOB_MARK);
 
 		foreach ($files as $fk => $fv) {
 			$b = basename($fv);

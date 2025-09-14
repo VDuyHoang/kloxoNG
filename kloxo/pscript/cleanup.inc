@@ -1,6 +1,5 @@
 #!/bin/sh
-
-if [ "$(dir -l /usr/bin/lxphp.exe|grep 'php-cli.sh')" == "" ] ; then
+if [ -z "$(lxphp.exe -v 2>/dev/null)" ]; then
 	echo
 	echo "* No 'lxphp.exe' exists"
 	echo "  - Need install Kloxo perfectly with 'sh /script/upcp -y'"
@@ -20,8 +19,8 @@ fi
 #	echo "- For OpenVZ VPS, add 'innodb_use_native_aio=0' under '[mysqld]' in '/etc/my.cnf'"
 #	exit
 #fi
-
-for i in kloxo-web kloxo-php kloxo-wrap ; do
+#for i in kloxo-web kloxo-php kloxo-wrap ; do
+for i in kloxo-web kloxo-wrap ; do
 	chkconfig ${i} on 2>/dev/null
 done
 

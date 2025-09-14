@@ -106,7 +106,6 @@ yum_comp_pack=(
 				"libtool"
 				"openssl-devel"
 				"pure-ftpd"
-				"yum-protectbase"
 				"crontabs"
 				"make"
 				"glibc-static"
@@ -132,8 +131,7 @@ yum_comp_pack=(
 			 
 #for php packages instalation
 php_pack=(
-			"php"
-			"php56"
+			"php"			
 			"php74"
 			"php80"
 			"php81"
@@ -346,17 +344,7 @@ kloxo_install_step1() {
 	echo ">>> Add certain components (like curl/contabs/rkhunter) <<<"
 
 	## MR -- install curl-devel (need by php-common) will be install curl-devel
-	## in CentOS 5 and libcurl-devel in CentOS 6
-
-	## crb required for static libraries required by cexe
-	# For el9
-	yum-config-manager --enable crb
-	
-	# For el8
-	yum-config-manager --enable powertools
-
 	yum -y install ${yum_comp_pack[@]} --skip-broken
-	
 	rkhunter --update
 
 	echo ">>> Add Standard PHP components and Hiawatha <<<"
@@ -368,7 +356,6 @@ kloxo_install_step1() {
 	for x in ${php_pack[@]} ; do
 #		if [ "$(rpm -qa ${x})" != "" ] ; then
 		if [ "$(rpm -q ${x}-cli | grep -v 'package .* is not installed')" != "" ] ; then
-
 			phpbranch=${x}
 		fi
 	done
@@ -606,10 +593,7 @@ kloxo_install_bye() {
 
 install_yum_repo() {
 	echo ">>> Modified kloxo.repo and remove older repo names <<<"
-
-	sh /script/fixrepo
-
-	yum clean all
+	sh /script/fixrepo	
 }
 
 lxins_main() {

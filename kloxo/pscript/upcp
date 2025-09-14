@@ -2,7 +2,7 @@
 
 function args()
 {
-    options=$(getopt -o try --long remove-kloxo-databse,test,force -- "$@")
+    options=$(getopt -o try --long remove-kloxo-databse,test,force,uninstall -- "$@")
     
     eval set -- "$options"
     while [[ $# -gt 0 ]]; do
@@ -62,8 +62,8 @@ fi
 #fi
 
 echo ">>> upcp <<<"
-sh /script/fixrepo
-
+sh "/script/fixrepo"
+yum provides kloxo-php-fpm 1>/dev/null 2>&1 || { echo "[ERROR] Please check your repository configuration (kloxo-php-fpm is required)" && exit 1; }
 checktmpfs=$(cat /etc/fstab|grep '/tmp'|grep 'tmpfs')
 
 if [ "${checktmpfs}" != "" ] ; then

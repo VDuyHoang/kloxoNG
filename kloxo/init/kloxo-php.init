@@ -1,4 +1,6 @@
 #!/bin/bash
+echo "kloxo-php.init: $@: Aborted";
+exit 0;
 #
 # Startup script for Kloxo
 #
@@ -32,11 +34,6 @@ if [ ! -d ${PID_DIR} ] ; then
 	mkdir -p ${PID_DIR}
 	chown -R lxlabs:lxlabs ${PID_DIR}
 fi
-
-if [ -f ${INIT_DIR}/php_active ] ; then
-	mv -f ${INIT_DIR}/php_active ${INIT_DIR}/kloxo_php_active
-fi
-
 php_active=$(cat ${INIT_DIR}/kloxo_php_active)
 
 if [ "${1}" == "start" ] ; then
