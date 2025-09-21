@@ -148,7 +148,7 @@ class Ipaddress__Redhat extends LxDriverclass
 		$flist = lscandir($path);
 		
 		foreach ($flist as $file) {
-			if (char_search_a($file, "ifcfg-")) {
+			if (strpos(basename($file), "ifcfg-")===0) {
 				$result1[] = self::get_network_data(str_replace("ifcfg-", "", "{$file}"));
 			}
 		}
@@ -373,8 +373,15 @@ class Ipaddress__Redhat extends LxDriverclass
 	static function get_ifcfgfile_parse($devname)
 	{
 		// MR -- must with @ if not want notice message for '#' deprecated in php 5.3+
-		$ret = @parse_ini_file("/etc/sysconfig/network-scripts/ifcfg-{$devname}");
-
-		return $ret; 
+		if (file_exists("/etc/sysconfig/network-scripts/ifcfg-{$devname}")){
+			$ret = @parse_ini_file("/etc/sysconfig/network-scripts/ifcfg-{$devname}");
+			return $ret;
+		}
+		if (file_exists("/etc/NetworkManager/system-connections/$devname.nmconnection")){
+			$ret=parse_ini_file("/etc/NetworkManager/system-connections/$devname.nmconnection",true);
+			if ($ret['ipv4']['method']=="auto") return ["BOOTPROTO"=>"dhcp"];
+			else return ["BOOTPROTO"=>"static"];
+		}		
+		else return ["BOOTPROTO"=>"undefined"];		
 	}
 }
