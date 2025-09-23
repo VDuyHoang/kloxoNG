@@ -159,8 +159,6 @@ yum_klx_legacy_excl_pack=(
 
 f="/var/run/yum.pid" ; [[ -f "${f}" ]] && 'rm' -f "${f}"
 
-yum-complete-transaction
-
 sh /script/disable-firewall
 
 lxlabspath="/usr/local/lxlabs"
@@ -231,20 +229,27 @@ install_dns() {
 
 	yum -y install ${yum_dns_pack[@]} --skip-broken
 
-	vlnpath="/var/log/named"
-
-		if [ -d ${vlnpath} ] ; then
-                mkdir -p ${vlnpath}
-                chown named:root ${vlnpath}
-                echo "-Set path permissions so named can start"
-                chmod 755 ${vlnpath}
-        else
-                echo  "path not found"
-        fi
+	paths=("/var/log/named" "/opt/configs/nsd/conf")
+	for path in ${paths[@]}; do
+		if [ ! -d $path ]; then
+			mkdir -p $path			
+		fi
+		chown named:root $path
+		echo "- Set $path permissions so named can start"
+		chmod 755 $path
+	done
+		#if [ -d ${vlnpath} ] ; then
+        #        mkdir -p ${vlnpath}
+        #        chown named:root ${vlnpath}
+        #        echo "-Set path permissions so named can start"
+        #        chmod 755 ${vlnpath}
+        #else
+        #        echo  "path not found"
+        #fi
 
 	
 	#fix for "the working directory is not writable" named startup
-	chown named:root /opt/configs/nsd/conf -R
+	#chown named:root /opt/configs/nsd/conf -R
 
 
 	if [ -f /etc/rndc.conf ] ; then

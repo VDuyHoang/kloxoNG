@@ -2,9 +2,6 @@
 
 rm_if_exists("/var/run/yum.pid");
 
-// Make sure no issue with yum
-system("yum-complete-transaction");
-
 exec("sh /script/disable-firewall");
 
 $lxlabspath = "/usr/local/lxlabs";

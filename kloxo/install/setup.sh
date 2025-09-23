@@ -196,7 +196,7 @@ echo "Remove old and not required packages. Delete postfix user"
 yum autoremove -y $yum_pack2
 #rpm -e pure-ftpd --noscripts
 #userdel postfix
-rpm -e vpopmail-toaster --noscripts && echo "Remove vpopmail-toaster with rpm -e" && rm -rf /home/vpopmail
+rpm -q vpopmail-toaster >/dev/null 2>&1 && rpm -e vpopmail-toaster --noscripts && echo "Remove vpopmail-toaster with rpm -e" && rm -rf /home/vpopmail
 
 if id -u postfix >/dev/null 2>&1 ; then
 	userdel postfix && echo "Delete user postfix"

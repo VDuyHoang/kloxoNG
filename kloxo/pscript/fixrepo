@@ -6,7 +6,7 @@ repourl="https://github.com/KloxoNGCommunity/kloxo/raw/initial-rpm/"
 relrpmname="kloxo-release.rpm"
 rpm -q epel-release || yum install -y epel-release
 rpm -q remi-release || yum install -y remi-release
-yum-config-manager --version 1>/dev/null 2>&1 || yum install -y yum-utils
+yum-config-manager --version 1>/dev/null 2>&1 || yum --disablerepo=* --enablerepo=baseos install -y yum-utils
 (cat /etc/os-release | grep "el9") && yum-config-manager --enable crb
 (cat /etc/os-release | grep "el8") && yum-config-manager --enable powertools
 yum-config-manager --disable kloxo-remi
@@ -19,9 +19,7 @@ else
 	cd /tmp
 
 	'rm' -rf /etc/yum.repos.d/kloxo-mr.repo
-	'rm' -rf /etc/yum.repos.d/kloxo-custom.repo
-	'rm' -rf /etc/yum.repos.d/lxcenter.repo
-	'rm' -rf /etc/yum.repos.d/lxlabs.repo	
+	'rm' -rf /etc/yum.repos.d/kloxo-custom.repo	
 	'rm' -rf /etc/yum.repos.d/kloxong.repo.*
 	'rm' -rf /tmp/kloxong*
 	'rm' -rf /tmp/kloxo*

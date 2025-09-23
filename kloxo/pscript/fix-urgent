@@ -2,13 +2,14 @@
 echo ">>> fix-urgent <<< "
 
 listRequires=();
-repos=( "sudo" "dhclient" )
+#procps-ng for running dhclient
+repos=( "sudo" "procps-ng" );
 for repo in ${repos[@]}; do
 	if [ "$(rpm -q "$repo" | grep -v 'package .* is not installed')" == "" ] ; then
 		listRequires+=( "$repo" );
 	fi
 done
-[ -z ${listRequires[@]} ] && yum install -y ${listRequires[@]}
+[ ! -z ${listRequires[@]} ] && yum install -y ${listRequires[@]}
 ## trouble with mysql for qmail-toaster
 cp /etc/yum.conf /etc/yum.conf.bak
 if [ "$(cat /etc/yum.conf|grep 'exclude=')" != "" ] ; then	
@@ -39,13 +40,13 @@ if [ ! -f ~/.rpmmacros ] || [ "$(cat ~/.rpmmacros|grep '_query_all_fmt')" == "" 
 	echo "%_query_all_fmt %%{name}-%%{version}-%%{release}.%%{arch}" >> ~/.rpmmacros
 fi
 
-path='/etc/sysconfig/network-scripts'
-for x in $(dir -l ${path}/ifcfg-*|awk '{print $9}'|tr '\', ' ') ; do
-	if [ "$(cat ${x}|grep -i 'dhcp')" != "" ] ; then
-		y=${x#${path}/ifcfg-}
-		dhclient ${y} >/dev/null 2>&1
-	fi
-done
+# path='/etc/sysconfig/network-scripts'
+# for x in $(dir -l ${path}/ifcfg-*|awk '{print $9}'|tr '\', ' ') ; do
+# 	if [ "$(cat ${x}|grep -i 'dhcp')" != "" ] ; then
+# 		y=${x#${path}/ifcfg-}
+# 		dhclient ${y} >/dev/null 2>&1
+# 	fi
+# done
 
 if [ ! -d /var/log/hiawatha ] ; then
 	mkdir -p /var/log/hiawatha
@@ -53,4 +54,4 @@ fi
 
 chmod 777 /var/run
 
-sh /script/fix-limits > /dev/null 2>&1
+sh /script/fix-limits
