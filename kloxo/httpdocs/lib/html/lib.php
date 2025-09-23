@@ -191,8 +191,7 @@ function db_get_value($table, $nname, $var)
 		return $row[0];
 	} else {
 		$row = $sql->getRowsWhere("nname = '$nname'", array($var));
-
-		return $row[0][$var];
+		return $row[0][$var] ?? null;
 	}
 }
 

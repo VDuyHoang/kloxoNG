@@ -1865,7 +1865,7 @@ function print_navigation($navig)
 			}
 		}
 
-		if ($sgbl->isKloxo() && $gbl->c_session->ssl_param['backbase']) {
+		if ($sgbl->isKloxo() && isset($gbl->c_session->ssl_param['backbase'])) {
 			$s = $gbl->c_session->ssl_param;
 			$v = $s['backbase'];
 			$pcl = $s['parent_clname'];

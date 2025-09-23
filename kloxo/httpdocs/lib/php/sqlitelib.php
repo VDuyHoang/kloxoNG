@@ -217,7 +217,7 @@ class Sqlite
 
 		// The ser varialbles are now handled in the setfromarray, and this saves us a lot time.
 
-		return $fulresult;
+		return $fulresult??[];
 	}
 
 	function getClass()

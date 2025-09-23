@@ -3350,7 +3350,9 @@ class HtmlLib
 
 		$classdesc = get_classvar_description($dclass);
 		$prop_descr = get_classvar_description($dclass, $dproperty);
-		$this->fix_variable_overload($prop_descr, $classdesc[2]);
+		if (isset($classdesc)){
+			$this->fix_variable_overload($prop_descr, $classdesc[2]);
+		}
 		$prop_descr[2] = getNthToken($prop_descr[2], 1);
 
 		return $prop_descr;
@@ -3476,8 +3478,7 @@ class HtmlLib
 
 		$url = "display.php?" . $url;
 		$this->get_post_from_get($url, $path, $post);
-
-		$k = count($p);
+		$k = ($p===null)?$k:count($p);
 
 		if (isset($post['goback'])) {
 			for ($i = 0; $i < $post['goback']; $i++) {
@@ -3548,8 +3549,10 @@ class HtmlLib
 			$desc = get_classvar_description($post['l']['class']);
 
 			if (csa($desc[0], "N")) {
-				if ($p[$k - 1]['class'] === $post['l']['class']) {
-					$k--;
+				if (isset($p[$k - 1])){
+					if ($p[$k - 1]['class'] === $post['l']['class']) {
+						$k--;
+					}
 				}
 			}
 
@@ -8552,7 +8555,7 @@ function uploadAbort(e) { // upload abort
 
 		$pinfo = str_replace("[%_program_%]", $sgbl->__var_program_name, $pinfo);
 
-		if ($this->frm_o_o[0]['class'] === 'mailaccount') {
+		if (is_array($this->frm_o_o) && $this->frm_o_o[0]['class'] === 'mailaccount') {
 			$pinfo = str_replace("[%_mailaccount_%]", $this->frm_o_o[0]['nname'], $pinfo);
 		} else {
 			$pinfo = str_replace("[%_mailaccount_%]", 'mailaccount@domain.com', $pinfo);
@@ -8562,7 +8565,7 @@ function uploadAbort(e) { // upload abort
 		$pinfo = str_replace("[%_loginas_%]", $login->nname, $pinfo);
 		$pinfo = str_replace("[%_programname_%]", 'Kloxo-MR', $pinfo);
 
-		if ($this->frm_o_o[0]['class'] === 'domain') {
+		if (is_array($this->frm_o_o) && $this->frm_o_o[0]['class'] === 'domain') {
 			$pinfo = str_replace("[%_domain_%]", $this->frm_o_o[0]['nname'], $pinfo);
 		} else {
 			$pinfo = str_replace("[%_domain_%]", 'domain.com', $pinfo);

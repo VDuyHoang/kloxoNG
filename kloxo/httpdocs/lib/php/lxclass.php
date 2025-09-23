@@ -1313,10 +1313,13 @@ abstract class Lxclass
 
 		$this->$typevar = 'fullist';
 
-		$this->$totalvar = count($this->$list);
+		//$this->$totalvar = count($this->$list);
 
 		if (!isset($this->$list)) {
 			$this->$list = NULL;
+			$this->$totalvar=0;
+		}else{
+			$this->$totalvar = count($this->$list);
 		}
 	}
 
@@ -6106,7 +6109,7 @@ abstract class Lxclass
 	function isDeadQuotaVariable($k)
 	{
 		$descr = get_classvar_description(get_class($this), $k);
-
+		if (!$descr) return false;
 		if (csa($descr[0], 'D')) {
 			return true;
 		}
@@ -6143,7 +6146,7 @@ abstract class Lxclass
 	function isQuotaVariable($k)
 	{
 		$descr = get_classvar_description(get_class($this), $k);
-
+		if (!$descr) return false;
 		if (csa($descr[0], 'q')) {
 			return $this->isQuotaVariableSpecific($k);
 		}
