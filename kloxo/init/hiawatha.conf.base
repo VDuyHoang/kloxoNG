@@ -6,15 +6,15 @@ ServerString = Hiawatha_for_KloxoNG
 ServerId = lxlabs
 ConnectionsTotal = 2048
 ConnectionsPerIP = 64
-SystemLogfile = /usr/local/lxlabs/kloxo/log/hiawatha-system.log
-GarbageLogfile = /usr/local/lxlabs/kloxo/log/hiawatha-garbage.log
-ExploitLogfile = /usr/local/lxlabs/kloxo/log/hiawatha-exploit.log
-ErrorLogfile = /usr/local/lxlabs/kloxo/log/hiawatha-error.log
-AccessLogfile = /usr/local/lxlabs/kloxo/log/hiawatha-access.log
+SystemLogfile = /var/log/kloxo-web/hiawatha-system.log
+GarbageLogfile = /var/log/kloxo-web/hiawatha-garbage.log
+ExploitLogfile = /var/log/kloxo-web/hiawatha-exploit.log
+ErrorLogfile = /var/log/kloxo-web/hiawatha-error.log
+AccessLogfile = /var/log/kloxo-web/hiawatha-access.log
 
 MaxUrlLength = 65536
 
-PIDfile = /usr/local/lxlabs/kloxo/init/kloxo-hiawatha.pid
+PIDfile = /run/kloxo-web/hiawatha.pid
 
 ChallengeClient = 300, httpheader, 60
 
@@ -28,7 +28,7 @@ ThreadPoolSize = 50
 
 CGIhandler = /usr/bin/perl:pl
 CGIhandler = /usr/bin/perl:cgi
-CGIhandler = /usr/bin/__php__-cgi:php
+CGIhandler = /usr/bin/kphp-cgi:php
 CGIhandler = /usr/bin/python:py
 CGIhandler = /usr/bin/ruby:rb
 CGIhandler = /usr/bin/ssi-cgi:shtml
@@ -42,9 +42,9 @@ WaitForCGI = yes
 #MinTLSversion = TLS1.0
 
 FastCGIserver {
-	FastCGIid = PHP5
+	FastCGIid = PHP7
 	#ConnectTo = 127.0.0.1:39000
-	ConnectTo = /usr/local/lxlabs/kloxo/init/kloxo-phpcgi.sock
+	ConnectTo = /run/kloxo-php/kloxo-phpcgi.sock
 	Extension = php
 	SessionTimeout = 3600
 }
@@ -109,7 +109,7 @@ Alias = /.well-known/acme-challenge:/var/run/acme/acme-challenge
 WebsiteRoot = /usr/local/lxlabs/kloxo/httpdocs
 StartFile = index.php
 SecureURL = no
-__fpmdisabled__UseFastCGI = PHP5
+__fpmdisabled__UseFastCGI = PHP7
 UseToolkit = block_shellshock, block_httpoxy, findindexfile
 UseDirectory = static_file
 TimeForCGI = 3600

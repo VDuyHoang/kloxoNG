@@ -19,7 +19,7 @@ __path_low_memory_file="${__path_program_root}/etc/flag/lowmem.flag";
 kill_and_save_pid() {
 	name=$1;
 	kill_pid ${name};
-	usleep 100;
+	sleep 0.01;
 	save_pid ${name};
 }
 
@@ -35,7 +35,7 @@ kill_pid() {
 		pid=$(cat ${__path_program_root}/pid/${name}.pid);
 
 		kill ${pid} 2>/dev/null;
-		usleep 10000;
+		sleep 1;
 		kill -9 ${pid} 2>/dev/null;
 	fi
 }
